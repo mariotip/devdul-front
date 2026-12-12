@@ -27,5 +27,6 @@ export const siteConfig = {
     { name: "Aplicaciones web y móviles", description: "Apps rápidas, seguras y escalables hechas a la medida de tu negocio." },
     { name: "Integración de Inteligencia Artificial", description: "Copilotos, automatización y análisis con IA dentro de tus sistemas." },
   ],
-  apiUrl: (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8787").replace(/\/$/, ""),
+  // Backend (devdul-back). En local, define NEXT_PUBLIC_API_URL=http://localhost:8787 en .env.local.
+  apiUrl: (process.env.NEXT_PUBLIC_API_URL || "https://devdul-back.tachimenariaga.workers.dev").replace(/\/+$/, ""),
 };
