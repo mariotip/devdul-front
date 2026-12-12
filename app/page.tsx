@@ -9,6 +9,7 @@ import { Services } from "@/components/Services";
 import { TechStack } from "@/components/TechStack";
 import { Testimonials } from "@/components/Testimonials";
 import { TrustedBy } from "@/components/TrustedBy";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export default function Home() {
   return (
@@ -26,6 +27,7 @@ export default function Home() {
         <CTA />
       </main>
       <Footer />
+      <WhatsAppButton />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import {
   type QuoteCategory,
 } from "@/lib/quote-catalog";
 import { siteConfig } from "@/lib/site";
+import { useWhatsapp, whatsappLink } from "@/lib/whatsapp";
 import { Icon } from "./Icon";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
@@ -32,6 +33,7 @@ export function Quote() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [formOpen, setFormOpen] = useState(false);
   const [status, setStatus] = useState<Status>({ state: "idle" });
+  const whatsapp = useWhatsapp();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -75,13 +77,16 @@ export function Quote() {
       const value = String(form.get(key) ?? "").trim();
       return value ? value : undefined;
     };
+    const name = String(form.get("name") ?? "").trim();
+    // La pestaña se abre ya (dentro del clic) para que el navegador no la bloquee; se llena al guardar.
+    const tab = whatsapp ? window.open("", "_blank") : null;
     setStatus({ state: "sending" });
     try {
       const res = await fetch(`${siteConfig.apiUrl}/quotes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: String(form.get("name") ?? "").trim(),
+          name,
           email: String(form.get("email") ?? "").trim(),
           phone: optional("phone"),
           company: optional("company"),
@@ -90,23 +95,44 @@ export function Quote() {
         }),
       });
       if (res.status === 422) {
+        tab?.close();
         setStatus({ state: "error", message: "Revisa tu nombre y correo e inténtalo de nuevo." });
         return;
       }
       if (!res.ok) throw new Error(String(res.status));
       const body = (await res.json()) as { id: number };
       setStatus({ state: "sent", id: body.id });
+      if (tab && whatsapp) tab.location.href = whatsappLink(whatsapp, summary(body.id, name, optional("company")));
     } catch {
+      tab?.close();
       setStatus({
         state: "error",
-        message: `No pudimos enviar tu cotización. Escríbenos a ${siteConfig.contactEmail} y te respondemos hoy.`,
+        message: whatsapp
+          ? "No pudimos guardar tu cotización, pero puedes mandárnosla por WhatsApp."
+          : `No pudimos enviar tu cotización. Escríbenos a ${siteConfig.contactEmail} y te respondemos hoy.`,
       });
     }
   }
 
-  const mailto = `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent("Cotización DevDul")}&body=${encodeURIComponent(
-    [...quote.items.map((i) => `- [${i.category.toUpperCase()}] ${i.name}`), ...(quote.totalMxn === null ? [] : ["", `Subtotal: ${mxn(quote.subtotalMxn!)}`, `IVA (${ivaPercent}%): ${mxn(quote.ivaMxn!)}`, `Total con IVA: ${mxn(quote.totalMxn)}`])].join("\n"),
-  )}`;
+  const lines = [
+    ...quote.items.map((i) => `- [${i.category.toUpperCase()}] ${i.name}`),
+    ...(quote.totalMxn === null
+      ? []
+      : ["", `Subtotal: ${mxn(quote.subtotalMxn!)}`, `IVA (${ivaPercent}%): ${mxn(quote.ivaMxn!)}`, `Total con IVA: ${mxn(quote.totalMxn)}`]),
+  ];
+  const summary = (id?: number, name?: string, company?: string) =>
+    [
+      `Hola DevDul, quiero esta cotización${id ? ` (folio #${id})` : ""}:`,
+      ...(name ? [`Nombre: ${name}${company ? ` · ${company}` : ""}`] : []),
+      "",
+      ...lines,
+    ].join("\n");
+  // Con número de WhatsApp en el back, la cotización se manda por ahí; si no, por correo.
+  const sendLink = (id?: number) =>
+    whatsapp
+      ? whatsappLink(whatsapp, summary(id))
+      : `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent("Cotización DevDul")}&body=${encodeURIComponent(lines.join("\n"))}`;
+  const sendLabel = whatsapp ? "por WhatsApp" : "por correo";
 
   return (
     <section id="cotizador" className="relative py-24 md:py-32">
@@ -235,8 +261,8 @@ export function Quote() {
               {prices === "error" ? (
                 <p className="mt-3 text-sm text-amber-300">
                   No pudimos cargar los precios en este momento. Marca los módulos y{" "}
-                  <a href={mailto} className="underline">
-                    envíanos tu selección por correo
+                  <a href={sendLink()} target="_blank" rel="noopener noreferrer" className="underline">
+                    envíanos tu selección {sendLabel}
                   </a>
                   .
                 </p>
@@ -282,6 +308,16 @@ export function Quote() {
               {status.state === "sent" ? (
                 <div className="mt-6 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm text-emerald-200">
                   ¡Listo! Recibimos tu cotización #{status.id}. Te contactamos en menos de 24 horas.
+                  {whatsapp ? (
+                    <a
+                      href={whatsappLink(whatsapp, summary(status.id))}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 flex items-center justify-center rounded-full bg-[#25d366] px-4 py-2 font-semibold text-white transition hover:bg-[#1ebe5b]"
+                    >
+                      Enviar por WhatsApp
+                    </a>
+                  ) : null}
                 </div>
               ) : formOpen && quote.items.length ? (
                 <form onSubmit={submit} className="mt-6 space-y-3 border-t border-white/[.08] pt-5">
@@ -301,8 +337,8 @@ export function Quote() {
                   {status.state === "error" ? (
                     <p className="text-sm text-rose-300">
                       {status.message}{" "}
-                      <a href={mailto} className="underline">
-                        Enviar por correo
+                      <a href={sendLink()} target="_blank" rel="noopener noreferrer" className="underline">
+                        Enviar {sendLabel}
                       </a>
                     </p>
                   ) : null}
