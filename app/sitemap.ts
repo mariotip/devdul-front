@@ -12,5 +12,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
       images: [`${siteConfig.url}/opengraph-image.png`],
     },
+    {
+      url: `${siteConfig.url}/llms.txt`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
   ];
 }
