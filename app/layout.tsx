@@ -21,6 +21,13 @@ export const metadata: Metadata = {
   creator: siteConfig.name,
   publisher: siteConfig.name,
   category: "technology",
+  verification: {
+    // Códigos de Google Search Console y Bing Webmaster Tools (Bing alimenta a ChatGPT y Copilot).
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
   alternates: { canonical: "/" },
   formatDetection: { telephone: false, email: false, address: false },
   robots: {

@@ -1,3 +1,4 @@
+import { faqs } from "@/lib/faq";
 import { siteConfig } from "@/lib/site";
 
 const data = {
@@ -12,6 +13,17 @@ const data = {
       image: `${siteConfig.url}/opengraph-image.png`,
       email: siteConfig.contactEmail,
       description: siteConfig.description,
+      slogan: "Sistemas que piensan con tu negocio.",
+      knowsAbout: [
+        "ERP a la medida",
+        "CRM a la medida",
+        "Desarrollo de aplicaciones web",
+        "Desarrollo de aplicaciones móviles",
+        "Inteligencia artificial para empresas",
+        "Automatización de procesos",
+        "Integración de APIs",
+      ],
+      areaServed: { "@type": "Country", name: "México" },
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "sales",
@@ -45,6 +57,27 @@ const data = {
       description: siteConfig.shortDescription,
       inLanguage: "es-MX",
       publisher: { "@id": `${siteConfig.url}/#organization` },
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${siteConfig.url}/#webpage`,
+      url: `${siteConfig.url}/`,
+      name: siteConfig.title,
+      description: siteConfig.description,
+      inLanguage: "es-MX",
+      isPartOf: { "@id": `${siteConfig.url}/#website` },
+      about: { "@id": `${siteConfig.url}/#organization` },
+      primaryImageOfPage: `${siteConfig.url}/opengraph-image.png`,
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${siteConfig.url}/#faq`,
+      inLanguage: "es-MX",
+      mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
     },
   ],
 };
