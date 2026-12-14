@@ -70,10 +70,12 @@ export function Header() {
           <div className="flex items-center gap-2">
             <a
               href="#contacto"
-              className="group hidden items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_14px_35px_-12px_rgba(43,123,255,0.9)] transition hover:bg-brand-400 sm:inline-flex"
+              className="btn-chamfer group hidden bg-gradient-to-r from-signal via-pulse to-spark p-px text-sm font-semibold text-white sm:inline-flex"
             >
-              Hablemos
-              <Icon name="arrow" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+              <span className="btn-chamfer inline-flex items-center gap-2 bg-void-panel px-5 py-2.5 transition group-hover:bg-transparent">
+                Hablemos
+                <Icon name="arrow" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
             </a>
             <button
               type="button"
